@@ -1,0 +1,71 @@
+# CI/CD pipeline (Stage 4): test, build, then deploy to GitHub Pages.
+#
+# IMPORTANT placement note:
+#   GitHub only runs workflows found in `.github/workflows/` at the ROOT of the
+#   repository. This file is kept inside ca2/ so the project is self-contained,
+#   but to make it actually run you must copy it to:
+#       <RWAT-repo-root>/.github/workflows/ci.yml
+#   The `working-directory: ca2` settings below assume the project lives in a
+#   `ca2/` sub-folder of that repo. If you deploy to a brand-new repo that has
+#   the project at its root instead, remove those `working-directory` lines and
+#   the `ca2/` path in the upload step.
+#
+# Before the deploy works, enable Pages in the repo:
+#   Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permissions required by the GitHub Pages deploy action.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # ---- test + build --------------------------------------------------------
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ca2
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ca2/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build the app
+        run: npm run build
+
+      - name: Upload the built site as a Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ca2/dist
+
+  # ---- deploy --------------------------------------------------------------
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
