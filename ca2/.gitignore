@@ -1,0 +1,6 @@
+# The assignment asks for this line in a .gitignore at your RWAT repo ROOT.
+# A copy is kept here too so the ca2 project is self-contained.
+**/node_modules/
+
+# Vite build output
+dist/
