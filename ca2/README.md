@@ -31,7 +31,7 @@ Firestore, and can show the average clicks across all recorded games.
 | `index.html` | The page: shape-card template + one `<memory-game>` instance. |
 | `tsconfig.json` | TypeScript settings (decorators enabled, as in the Week 9 example). |
 | `__tests__/game-logic.test.ts` | Four Jest unit tests (Stage 4). |
-| `.github/workflows/ci.yml` | Test → build → deploy pipeline (Stage 4). |
+| `../.github/workflows/deploy.yml` | Test → build → deploy pipeline (Stage 4), at the **repo root**. |
 
 ## Run locally (Stage 2)
 
@@ -65,8 +65,18 @@ game: `{ clicks: <number>, timestamp: <serverTimestamp> }`.
 
 ## CI/CD (Stage 4)
 
-`.github/workflows/ci.yml` runs on every push to `main`: install → test →
-build → deploy to GitHub Pages. **GitHub only runs workflows from the repo
-root**, so copy this file to `<repo-root>/.github/workflows/ci.yml` and enable
-Pages (Settings → Pages → Source: *GitHub Actions*). See the comments at the
-top of the workflow for details.
+`.github/workflows/deploy.yml` (at the **repo root**, since GitHub only runs
+workflows from there) runs on every push to `main`: install → test → build →
+deploy. Following the Week 11 example, it publishes the built `ca2/dist` to a
+**separate public repository ("Repo B")** using `peaceiris/actions-gh-pages`.
+
+To make the deploy step work you need two things:
+
+1. **Create a public "Repo B"** on GitHub (e.g. `zirfan1/rwat-ca2-site`) and set
+   its name in `external_repository` in the workflow.
+2. **Create a Personal Access Token** (classic, `repo` scope) and add it to this
+   repo as an Actions secret named `DEPLOY_TOKEN`
+   (Settings → Secrets and variables → Actions → New repository secret).
+
+To view the live site, enable Pages on **Repo B** (Settings → Pages → Branch:
+`main`).

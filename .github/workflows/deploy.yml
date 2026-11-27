@@ -1,0 +1,55 @@
+# CI/CD pipeline (Stage 4): test, build, then deploy to a separate public repo.
+#
+# This follows the Week 11 working example. This repository is "Repo A" (the
+# RWAT repo, with the project in the ca2/ sub-folder). On every push to main it
+# installs, tests and builds the app, then publishes the built ca2/dist to a
+# SECOND public repository ("Repo B") that serves the live site.
+#
+# TWO THINGS YOU MUST SET UP for the deploy step to work (see README):
+#   1. Create a public "Repo B" on GitHub and put its name in external_repository
+#      below (currently zirfan1/rwat-ca2-site).
+#   2. Create a Personal Access Token (classic, "repo" scope) and add it to THIS
+#      repo as an Actions secret named DEPLOY_TOKEN
+#      (Settings -> Secrets and variables -> Actions -> New repository secret).
+
+name: Test and deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repository (Repo A)
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: |
+          cd ca2
+          npm install
+
+      - name: Run Jest tests
+        run: |
+          cd ca2
+          npm test -- --ci
+
+      - name: Build the static site
+        run: |
+          cd ca2
+          npm run build
+
+      - name: Deploy the build to the public site repo (Repo B)
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          external_repository: zirfan1/rwat-ca2-site
+          publish_dir: ./ca2/dist
+          publish_branch: main
+          personal_token: ${{ secrets.DEPLOY_TOKEN }}
