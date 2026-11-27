@@ -20,16 +20,18 @@ import {
 
 import { averageClicks } from './game-logic';
 
-// --- replace this whole object with your own Firebase project's config ------
+// Firebase web config for this project. These values are NOT secrets — web
+// config is meant to live in client code; access is controlled by Firestore
+// security rules, not by hiding these values.
 const firebaseConfig = {
-    apiKey: 'YOUR_API_KEY',
-    authDomain: 'YOUR_PROJECT.firebaseapp.com',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_PROJECT.appspot.com',
-    messagingSenderId: 'YOUR_SENDER_ID',
-    appId: 'YOUR_APP_ID',
+    apiKey: 'AIzaSyDqQBNeWppE-ZgFZPpGlYxRhpwIICvmqjE',
+    authDomain: 'rwat-78550.firebaseapp.com',
+    projectId: 'rwat-78550',
+    storageBucket: 'rwat-78550.firebasestorage.app',
+    messagingSenderId: '214878515260',
+    appId: '1:214878515260:web:c9d8b1535f22ee5aded339',
+    measurementId: 'G-0LLNXNFMVR',
 };
-// ----------------------------------------------------------------------------
 
 // One document per finished game lives in this collection.
 const RESULTS_COLLECTION = 'gameResults';
